@@ -1,18 +1,37 @@
-# Salesforce DX Project: Next Steps
+# testResultSites
 
-Now that you’ve created a Salesforce DX project, what’s next? Here are some documentation resources to get you started.
+A static [GitHub Pages](https://pages.github.com/) site that lists HTML test reports
+stored under [`reports/`](reports/).
 
-## How Do You Plan to Deploy Your Changes?
+## How it works
 
-Do you want to deploy a set of changes, or create a self-contained application? Choose a [development model](https://developer.salesforce.com/tools/vscode/en/user-guide/development-models).
+- Drop any `*.html` report into the `reports/` folder.
+- Run the generator to (re)build the root `index.html`:
 
-## Configure Your Salesforce DX Project
+  ```bash
+  npm run build:index
+  ```
 
-The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
+- `index.html` lists every report (newest first) with a live search filter.
+  Each report is also reachable directly at its own URL:
 
-## Read All About It
+  ```
+  https://jerrywang951027.github.io/testResultSites/reports/<filename>.html
+  ```
 
-- [Salesforce Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-- [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+The generator (`scripts/build-index.mjs`) reads each report's `<title>` and parses
+the timestamp from filenames of the form `<name>_YYYYMMDDTHHMMSSZ.html`.
+
+## Publishing
+
+GitHub Pages is configured to **deploy from the `main` branch (root folder)**.
+After adding reports, regenerate the index, then commit and push:
+
+```bash
+npm run build:index
+git add -A
+git commit -m "Add report"
+git push
+```
+
+GitHub rebuilds the site automatically on every push to `main`.
