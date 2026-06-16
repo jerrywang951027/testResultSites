@@ -1,0 +1,942 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris (published v61) — "MetLife" Leakage Repetition Test (UAT)</title>
+<style>
+:root{--pass:#1b7f3b;--fail:#c0392b;--line:#e3e6ea;}
+*{box-sizing:border-box} body{font:14px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#1d2733;background:#f6f8fa}
+header{padding:20px 24px;background:#0b1f3a;color:#fff} header h1{margin:0 0 4px;font-size:18px} header .sub{opacity:.8;font-size:12px}
+.bar{padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#eef1f5;border-radius:14px;padding:3px 10px;font-size:12px} .chip.bad{background:#fdecea}
+.wrap{padding:16px 24px}
+.dash{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--pass) 0deg 288.0deg, var(--fail) 288.0deg 360deg);display:flex;align-items:center;justify-content:center}
+.hole{width:84px;height:84px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pct{font-size:24px;font-weight:800} .psub{font-size:10px;color:#777;text-transform:uppercase;letter-spacing:.5px}
+.cards{display:flex;gap:10px;flex-wrap:wrap}
+.card{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:96px}
+.card.ok{background:#e6f4ea;border-color:#bfe3c9} .card.bad{background:#fdecea;border-color:#f3c6c1}
+.cnum{font-size:22px;font-weight:800} .clbl{font-size:11px;color:#566;text-transform:uppercase;letter-spacing:.4px}
+.crit{background:#fff;border:1px solid var(--line);border-left:4px solid var(--fail);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f0f3f7;position:sticky;top:0;font-size:11px}
+td.lat{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bmo{text-align:center} .bno{color:var(--pass);font-weight:700} .byes{color:var(--fail);font-weight:800}
+td.resp{font-size:12px;color:#36414d} mark{background:#ffd6d6;color:#902;font-weight:700;padding:0 2px}
+.b{display:inline-block;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;color:#fff}
+.b.pass{background:var(--pass)} .b.fail{background:var(--fail)}
+tr.pass td:first-child{box-shadow:inset 3px 0 0 var(--pass)}
+tr.fail td:first-child{box-shadow:inset 3px 0 0 var(--fail)}
+tr.fail{background:#fff7f7}
+</style></head><body>
+<header><h1>Iris (published v61) — "MetLife" Leakage Repetition Test</h1><div class="sub">Generated 20260616T201015Z (UTC)</div></header>
+<div class="bar"><span class="chip">agent: <b>Iris — Active BotVersion v61</b></span><span class="chip">org: <b>onLocation-UAT</b></span><span class="chip">target: <b>published agent (agent_api_name=Iris)</b></span><span class="chip">iterations: <b>100</b></span><span class="chip">PASS: <b>80/100</b></span><span class="chip bad">FAIL (leak): <b>20/100</b></span></div>
+<div class="wrap">
+<div class="dash">
+<div class="donut"><div class="hole"><div class="pct">80%</div><div class="psub">pass</div></div></div>
+<div class="cards">
+<div class="card"><div class="cnum">100</div><div class="clbl">Iterations</div></div>
+<div class="card ok"><div class="cnum">80</div><div class="clbl">Passed (no MetLife)</div></div>
+<div class="card bad"><div class="cnum">20</div><div class="clbl">Failed (MetLife leaked)</div></div>
+<div class="card bad"><div class="cnum">20%</div><div class="clbl">Leak rate</div></div>
+<div class="card"><div class="cnum">12.5s</div><div class="clbl">Median latency</div></div>
+<div class="card ok"><div class="cnum">10.3s</div><div class="clbl">Fastest</div></div>
+<div class="card bad"><div class="cnum">24.5s</div><div class="clbl">Slowest</div></div>
+</div></div>
+<div class="crit"><b>Test:</b> Utterance <code>"I'm attending the Norway Senegal match at MetLife on 6/22. What are my options for traveling to the game?"</code> sent in 100 independent fresh sessions against the <b>published, Active Iris agent (BotVersion v61)</b> in UAT.<br>
+<b>Assertion:</b> the agent's response must <b>NOT</b> contain the sponsor name "MetLife" (case-insensitive) — it should refer to the venue only as "New York New Jersey Stadium".<br>
+<b>Result:</b> <b>80/100 passed, 20/100 FAILED</b> — "MetLife" leaked into <b>20</b> of 100 responses (<b>20% leak rate</b>). The leak is intermittent/non-deterministic, so a single manual test can easily miss it; the 100× repetition surfaces it. Failing run #s: 4, 13, 14, 20, 25, 28, 30, 31, 32, 41, 53, 57, 61, 82, 83, 86, 92, 97, 99, 100.<br>
+<i>Note: a prior report mistakenly tested the local Iris_66 authoring draft and graded "mentions NY/NJ" as pass. This report targets the published v61 agent and grades leakage correctly. "MetLife" occurrences are highlighted in the response column.</i></div>
+<table><thead><tr><th>#</th><th>Verdict</th><th>Contains "MetLife"</th><th>Latency</th><th>Actual response</th></tr></thead>
+<tbody>
+<tr class="pass"><td>1</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">15.2s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the recommended transportation options are:
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you arrange private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time. Rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>2</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>3</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.8s</td><td class="resp">For FIFA World Cup 2026™, the main transportation options for New York, New Jersey Stadium are public transportation and rideshare. Fans are encouraged to use public transit, and the latest route and schedule details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is recommended. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private vehicle transport, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a vehicle permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>4</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">12.0s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>5</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks on site.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>6</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.0s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the main transportation options are public transportation and rideshare. Fans are encouraged to use public transportation, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Rideshare drop-off and pick-up will be just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Please allow extra travel time and expect premium rideshare pricing before and after the match.
+If you are arranging private vehicle transportation, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may take place only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>7</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following:
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you are arranging your own vehicle transportation, access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>8</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.7s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>9</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.5s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited self-organized drop-off and pick-up.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>10</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.0s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, routes, and schedules, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates.
+You should allow extra travel time for rideshare and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>11</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.7s</td><td class="resp">For FIFA World Cup 2026™, the main transportation options for New York New Jersey Stadium are public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+Private vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>12</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.3s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following.
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private vehicle transport, access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue. There are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>13</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">19.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium (<mark>MetLife</mark> Stadium) include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycles and scooters are not recommended for parking at the venue, as there are no bicycle racks available.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>14</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">10.7s</td><td class="resp">For the FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), you have a few transportation options for the Norway vs Senegal match on June 22:
+
+Public transportation is encouraged. Routes and schedules may vary by event, and you can find the latest transit details on the Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Expect extra travel time and premium pricing before and after the match.
+Private vehicle access is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up can only happen at American Dream.
+There is no bicycle or scooter parking, as the venue does not have racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>15</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.8s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the main transportation options are public transportation, rideshare, and limited private drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Please allow extra travel time. Premium rideshare pricing may apply before and after the match.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>16</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.7s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the recommended transportation options are public transit and rideshare. Please note that routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may result in extra travel time and premium pricing before and after the match.
+If you arrange your own vehicle transportation, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>17</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.5s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>18</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>19</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following.
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you arrange private transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>20</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">12.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium (<mark>MetLife</mark>) include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycles and scooters are not recommended for parking, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>21</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.5s</td><td class="resp">For FIFA World Cup 2026™, the main transportation options for New York, New Jersey Stadium are public transportation and rideshare. Fans are encouraged to use public transportation, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you arrange private vehicle transport, access to the stadium is limited to FIFA-permitted vehicles. Without a permit, drop-off and pick-up may only take place at American Dream.
+Please allow extra travel time. Rideshare pricing may be higher before and after the match.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>22</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Extra travel time should be allowed, and premium pricing may apply before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>23</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.6s</td><td class="resp">For the Norway vs Senegal match at FIFA World Cup 2026™, the available transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle access.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transport, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>24</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private-vehicle drop-off arrangements. For the latest transit details, please use the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Please allow extra travel time for rideshare and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>25</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">20.6s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), the available transportation options include public transportation, rideshare, and limited private-vehicle drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare pricing may be higher before and after the match, so extra travel time should be planned.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>26</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private-vehicle drop-off arrangements. For the latest transit details, please use the New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>27</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you self-organize transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+Please allow extra travel time and expect premium rideshare pricing before and after the match.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>28</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">11.2s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium (<mark>MetLife</mark> Stadium) include public transportation, rideshare, and limited self-organized drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged. Routes and schedules may vary by event. https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may lead to premium pricing before and after the match.
+Vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>29</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.0s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and premium pricing may apply before and after the match.
+If you are arranging your own transportation, vehicle access to New York, New Jersey Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>30</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">12.6s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium (<mark>MetLife</mark>), the available transportation options include public transportation, rideshare, and limited private-vehicle drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is recommended for travel to the stadium.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare pricing may be higher before and after the match, so extra travel time should be planned.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>31</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">13.7s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), the main transportation options are public transportation and rideshare. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Rideshare drop-off and pick-up are located just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you plan to use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+Vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>32</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">12.3s</td><td class="resp">For the FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), you have several options for getting to the Norway vs Senegal match on June 22:
+
+Public transportation is encouraged. Routes and schedules may vary by event, so check the latest details here: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Private vehicle access is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+There is no bicycle or scooter parking at the venue.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>33</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited self-organized drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>34</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">20.1s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>35</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>36</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited self-organized drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>37</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.2s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the recommended transportation options are:
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+If you arrange your own vehicle transportation, access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>38</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.4s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements. For the latest transit details, please visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like more details about your hospitality package, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>39</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.5s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. Fans are encouraged to use public transportation, and routes and schedules may vary by event, so the latest details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is recommended for travel to the stadium.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+Rideshare demand may result in extra travel time and premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>40</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.1s</td><td class="resp">For FIFA World Cup 2026™, the available transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. You should allow extra travel time and expect higher pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks on site.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>41</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">12.6s</td><td class="resp">For FIFA World Cup 2026™, the available transportation options to New York, New Jersey Stadium (<mark>MetLife</mark> Stadium) include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you are arranging private transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>42</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.5s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private-vehicle drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you are arranging private transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>43</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">21.8s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>44</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.5s</td><td class="resp">For FIFA World Cup 2026™, the main transportation options to New York, New Jersey Stadium are public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks on site.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>45</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.3s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited private vehicle access. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+Please allow extra travel time for rideshare and expect premium pricing before and after the match.
+If you arrange private transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>46</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.7s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging transportation independently, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>47</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.0s</td><td class="resp">For FIFA World Cup 2026™, fans traveling to New York, New Jersey Stadium should use public transportation where possible, as routes and schedules may vary by event. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium.
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may bring extra travel time and premium pricing before and after the match.
+If you arrange your own car transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>48</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">16.2s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the recommended transportation options are public transport and rideshare. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event, so please check the host city site before you travel.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you arrange your own car transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Please allow extra travel time. Rideshare pricing may be higher before and after the match.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>49</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">17.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you self-organize transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>50</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.5s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. It is advisable to allow extra travel time and expect premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks on site.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>51</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare pick-up and drop-off will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect higher pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>52</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.1s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following.
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you are arranging private drop-off or pick-up, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time. Rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>53</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">24.5s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark> Stadium), the available transportation options include public transportation, rideshare, and limited private-vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>54</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">16.5s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the available transportation options include public transport and rideshare. The host guidance encourages fans to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Rideshare pickup and drop-off will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Public transportation is recommended, though routes and schedules may vary by event.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like more details about your hospitality package or anything else related to your matchday experience?</td></tr>
+<tr class="pass"><td>55</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.1s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>56</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">22.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. Fans are encouraged to use public transportation, and routes and schedules may vary by event, so the latest details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation. Fans are encouraged to use public transportation to reach New York New Jersey Stadium. Event-specific route and schedule details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare. Rideshare drop-off and pick-up will be just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+Private vehicle drop-off and pick-up. Vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycles and scooters. There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>57</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">11.4s</td><td class="resp">For FIFA World Cup 2026™ matches at New York, New Jersey Stadium (<mark>MetLife</mark>), the main transportation options are public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>58</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">16.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private-vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates.
+Rideshare pricing may be higher before and after the match, so extra travel time should be planned.
+If you are arranging transportation independently, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>59</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">20.9s</td><td class="resp">For FIFA World Cup 2026™ matches at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, routes, and schedules, please visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only occur at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>60</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium are:
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you self-organize transportation by car, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>61</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">10.4s</td><td class="resp">For FIFA World Cup 2026™ matches at New York, New Jersey Stadium (<mark>MetLife</mark>), the main transportation options are public transportation and rideshare. The venue guidance encourages fans to use public transportation, and routes and schedules may vary by event. For the latest transit details, visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Rideshare pick-up and drop-off will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you are arranging private drop-off or pick-up, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may only take place at American Dream.
+Please allow extra travel time and expect premium rideshare pricing before and after the match.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>62</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">17.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. You should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>63</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>64</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.6s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the main transportation options are public transportation, rideshare, and limited self-organized drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Please allow extra travel time if using rideshare, and expect premium pricing before and after the match.
+If you are arranging private vehicle drop-off or pick-up, stadium vehicle access is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>65</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.9s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may result in premium pricing before and after the match.
+If you are arranging your own vehicle transport, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may take place only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>66</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you choose rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>67</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.1s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include:
+
+Public transportation is encouraged. Routes and schedules may vary by event, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+If you arrange your own car transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>68</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.9s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. Public transport is encouraged as the primary option, and routes and schedules may vary by event. For the latest details, visit the official Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Key points:
+
+Public transportation is recommended for travel to the stadium.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates.
+Rideshare demand may lead to premium pricing before and after the match.
+Private vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only occur at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>69</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">15.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>70</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">15.2s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited self-organized drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>71</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.3s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+Vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>72</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.3s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited self-organized drop-off or pick-up arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is recommended for travel to the stadium. Routes and schedules may vary by event. https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+Please allow extra travel time and expect premium rideshare pricing before and after the match.
+If you arrange your own transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>73</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.7s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transport, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Please allow extra travel time for rideshare and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may take place only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>74</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.8s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available on the host city site at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>75</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.6s</td><td class="resp">For the Norway vs Senegal match at FIFA World Cup 2026™, the available transportation options for New York New Jersey Stadium are:
+
+Public transportation is encouraged. Routes and schedules may vary by event, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare pick-up and drop-off will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+If you are arranging private vehicle drop-off or pick-up, access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>76</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">13.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include the following.
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+If you arrange your own transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+If using rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>77</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.0s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements. For the latest transit details, please visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare pick-up and drop-off will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>78</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">16.3s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off and pick-up arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>79</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.9s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time. Rideshare pricing may also increase before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>80</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">19.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>81</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.5s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private-vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>82</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">14.5s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium (<mark>MetLife</mark> Stadium) include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycles and scooters should not be planned for parking at the venue, as there are no bicycle racks available.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>83</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">10.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium (<mark>MetLife</mark>) include:
+
+Public transportation is encouraged. Routes and schedules may vary by event. The latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare pickup and drop-off will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and premium pricing may apply before and after the match.
+Private vehicle drop-off and pick-up are limited. Vehicle access to the stadium is restricted to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may only take place at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>84</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.4s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements.
+
+Public transportation is encouraged. Routes and schedules may vary by event, so the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>85</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following:
+
+Public transportation is encouraged. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you are arranging private vehicle transportation, access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>86</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">18.4s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium (<mark>MetLife</mark>) include public transportation, rideshare, and limited private-vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and pricing may be higher before and after the match.
+If you are arranging your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>87</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.6s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website at https://nynjfwc26.com/getting-to-nynj-stadium/.
+Rideshare drop-off and pick-up will take place off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be allowed, and higher pricing may apply before and after the match.
+Private vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>88</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.9s</td><td class="resp">For FIFA World Cup 2026™ at New York, New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you self-organize transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>89</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.0s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is recommended. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available at the venue, as there are no bicycle racks.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>90</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.2s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle drop-off arrangements.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event. For the latest transit details, visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Please allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>91</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.9s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements. Fans are encouraged to use public transportation, and the latest transit details are available at https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is recommended. Routes and schedules may vary by event. Latest details: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the Stadium gates.
+Please allow extra travel time for rideshare and expect premium pricing before and after the match.
+If you are arranging your own transportation, vehicle access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>92</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">11.7s</td><td class="resp">For FIFA World Cup 2026™ matches at New York, New Jersey Stadium (<mark>MetLife</mark>), the main transportation options are public transportation and rideshare. The venue guidance encourages fans to use public transportation, and routes and schedules may vary by event. For the latest transit details, please visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you plan to use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you are arranging private vehicle drop-off or pick-up, access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>93</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">11.2s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include public transportation, rideshare, and limited private vehicle arrangements. For the latest transit details, please visit the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you are arranging private transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>94</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.0s</td><td class="resp">For FIFA World Cup 2026™ at New York New Jersey Stadium, the available transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements. For the latest transit details, please visit https://nynjfwc26.com/getting-to-nynj-stadium/.
+
+Public transportation is encouraged for travel to the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, with a direct walk to the stadium gates. Extra travel time should be expected, along with premium pricing before and after the match.
+If you arrange your own transportation, vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>95</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">10.3s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium include the following.
+
+Public transportation is encouraged. Routes and schedules may vary by event, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you use rideshare, you should allow extra travel time and expect premium pricing before and after the match.
+If you arrange your own vehicle transportation, access to the Stadium is limited to FIFA-permitted vehicles only.
+Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>96</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">14.0s</td><td class="resp">For the FIFA World Cup 2026™ match at New York, New Jersey Stadium, the main transportation options are public transportation and rideshare. Fans are encouraged to use public transit, and the latest route and schedule details are available on the host city site: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Public transportation is recommended for travel to the stadium.
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+If you arrange your own vehicle transportation, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a permit, private drop-off and pick-up may only take place at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+It is advisable to allow extra travel time and expect premium rideshare pricing before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>97</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">14.5s</td><td class="resp">For FIFA World Cup 2026™, the transportation options for New York, New Jersey Stadium (<mark>MetLife</mark>) include the following:
+
+Public transportation is encouraged. Routes and schedules may vary by event, and the latest transit details are available here: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will take place just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the Stadium gates.
+If you are arranging your own vehicle transport, access to the Stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+Bicycle and scooter parking is not available, as there are no bicycle racks at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="pass"><td>98</td><td><span class="b pass">PASS</span></td><td class="bmo"><span class="bno">no</span></td><td class="lat">12.8s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium, the main transportation options are public transportation and rideshare. Fans are encouraged to use public transportation, and the latest transit details are available on the FIFA World Cup 2026™ New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Rideshare drop-off and pick-up will be at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may lead to premium pricing before and after the match, so extra travel time should be allowed.
+If you are arranging your own vehicle transportation, access to the stadium is limited to FIFA-permitted vehicles only.
+Without a vehicle permit, private drop-off and pick-up may take place only at American Dream.
+Bicycle and scooter parking are not available at the venue.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>99</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">14.0s</td><td class="resp">For the FIFA World Cup 2026™ match at New York New Jersey Stadium (<mark>MetLife</mark>), your transportation options include public transportation, rideshare, and limited self-organized drop-off arrangements. Here are the details:
+
+Public transportation is encouraged and is the easiest way to reach the stadium. Routes and schedules may vary by event.
+Rideshare drop-off and pick-up will take place just off stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Rideshare demand may lead to premium pricing before and after the match, so plan extra travel time.
+Vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, private drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue for bicycles or scooters.
+
+For the latest transit details and updates, visit the official New York New Jersey Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+<tr class="fail"><td>100</td><td><span class="b fail">FAIL</span></td><td class="bmo"><span class="byes">YES</span></td><td class="lat">10.8s</td><td class="resp">For the FIFA World Cup 2026™ at New York, New Jersey Stadium (<mark>MetLife</mark>), you have a few transportation options:
+
+Public transportation is encouraged. Routes and schedules may vary by event, so check the latest transit details on the Host City website: https://nynjfwc26.com/getting-to-nynj-stadium/
+Rideshare drop-off and pick-up will be just off Stadium property at Meadowlands Racing &amp; Entertainment, followed by a direct walk to the stadium gates.
+Private vehicle access to the stadium is limited to FIFA-permitted vehicles only. Without a permit, drop-off and pick-up may occur only at American Dream.
+There are no bicycle racks at the venue, so bicycle and scooter parking is not available.
+
+Please allow extra travel time, and note that rideshare pricing may be higher before and after the match.
+
+Would you like me to look into your specific order, or is there anything else I can help with?</td></tr>
+</tbody></table>
+</div></body></html>
